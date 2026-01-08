@@ -38,6 +38,10 @@ class Inspection extends Model
     public function inspector() {
         return $this->belongsTo(User::class, 'assigned_to');
     }
+
+    public function assignedTo() {
+        return $this->belongsTo(User::class, 'assigned_to');
+    }
     protected $attributes = [
     'assigned_to' => 'unassigned',
     ];

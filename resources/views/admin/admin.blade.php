@@ -1,66 +1,137 @@
 <x-layout>
-    <header class="bg-white shadow p-4 border-b border-gray-200 font-semibold text-gray-900">
-        User Management 
-    </header>
+    <x-slot:title>Admin - User Management</x-slot:title>
 
-    <main class="flex-grow max-w-7xl mx-auto p-6 w-full">
+    <div class="max-w-7xl mx-auto p-6">
+        @if(session('success'))
+            <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-6">
+                {{ session('success') }}
+            </div>
+        @endif
 
-        <form method="POST" action="/admin" class="bg-white p-6 rounded-lg shadow-md mb-8 max-w-full">
-             <p>Add new user</p><br>
-                @csrf
-                <div class="flex space-x-4 items-center">
-                    <input type="text" name="username" placeholder="Username" 
-                        class="flex-1 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <h1 class="text-3xl font-bold mb-6">User Management</h1>
 
-                    <input type="text" name="full_name" placeholder="Full Name" 
-                        class="flex-1 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      
+        <div class="mb-6 flex gap-2">
+            <a href="/admin" class="bg-blue-900 text-white px-4 py-2 rounded">Users</a>
+            <a href="/admin/audit-logs" class="bg-gray-300 text-gray-700 px-4 py-2 rounded hover:bg-gray-400">Audit Logs</a>
+        </div>
 
-                    <select name="role" id="role"
-                            class="flex-1 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        <option value="analyst">Analyst</option>
-                        <option value="admin">Admin</option>
-                        <option value="inspector">Inspector</option>
-                        <option value="broker">Broker</option>
-                    </select>
+        <div class="grid grid-cols-2 md:grid-cols-6 gap-4 mb-6">
+            <div class="bg-white p-4 border border-gray-300 rounded">
+                <p class="text-sm text-gray-600">Total Users</p>
+                <p class="text-2xl font-bold">{{ $totalUsers }}</p>
+            </div>
+            <div class="bg-white p-4 border border-gray-300 rounded">
+                <p class="text-sm text-gray-600">Active</p>
+                <p class="text-2xl font-bold text-green-700">{{ $activeUsers }}</p>
+            </div>
+            <div class="bg-white p-4 border border-gray-300 rounded">
+                <p class="text-sm text-gray-600">Admins</p>
+                <p class="text-2xl font-bold text-purple-700">{{ $adminCount }}</p>
+            </div>
+            <div class="bg-white p-4 border border-gray-300 rounded">
+                <p class="text-sm text-gray-600">Analysts</p>
+                <p class="text-2xl font-bold text-blue-700">{{ $analystCount }}</p>
+            </div>
+            <div class="bg-white p-4 border border-gray-300 rounded">
+                <p class="text-sm text-gray-600">Inspectors</p>
+                <p class="text-2xl font-bold text-yellow-700">{{ $inspectorCount }}</p>
+            </div>
+            <div class="bg-white p-4 border border-gray-300 rounded">
+                <p class="text-sm text-gray-600">Brokers</p>
+                <p class="text-2xl font-bold text-orange-700">{{ $brokerCount }}</p>
+            </div>
+        </div>
 
-                    <input type="password" name="password" placeholder="Password" 
-                        class="flex-1 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" />
-
-                    <button type="submit" 
-                            class="px-6 py-2 bg-yellow-100 text-black rounded-md hover:bg-yellow-100 transition">
-                        Create User
-                    </button>
+        <form method="GET" action="/admin" class="bg-white p-4 border border-gray-300 rounded mb-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <input type="text" name="search" placeholder="Search by username, name, or ID" value="{{ $search ?? '' }}" class="px-4 py-2 border border-gray-300 rounded">
+                <select name="role" class="px-4 py-2 border border-gray-300 rounded">
+                    <option value="">All Roles</option>
+                    <option value="admin" {{ ($roleFilter ?? '') == 'admin' ? 'selected' : '' }}>Admin</option>
+                    <option value="analyst" {{ ($roleFilter ?? '') == 'analyst' ? 'selected' : '' }}>Analyst</option>
+                    <option value="inspector" {{ ($roleFilter ?? '') == 'inspector' ? 'selected' : '' }}>Inspector</option>
+                    <option value="broker" {{ ($roleFilter ?? '') == 'broker' ? 'selected' : '' }}>Broker</option>
+                </select>
+                <select name="status" class="px-4 py-2 border border-gray-300 rounded">
+                    <option value="">All Status</option>
+                    <option value="active" {{ ($statusFilter ?? '') == 'active' ? 'selected' : '' }}>Active</option>
+                    <option value="inactive" {{ ($statusFilter ?? '') == 'inactive' ? 'selected' : '' }}>Inactive</option>
+                </select>
+                <div class="flex gap-2">
+                    <button type="submit" class="flex-1 bg-blue-900 text-white px-4 py-2 rounded hover:bg-blue-800">Search</button>
+                    @if($search || $roleFilter || $statusFilter)
+                        <a href="/admin" class="bg-gray-400 text-white px-4 py-2 rounded hover:bg-gray-500">Clear</a>
+                    @endif
                 </div>
-            </form>
+            </div>
+        </form>
 
-        <div class="relative overflow-x-auto bg-white shadow rounded-lg border border-gray-200 mb-10">
-            <table class="w-full text-sm text-left text-gray-700 table-auto">
-                <thead class="bg-gray-100 text-gray-900 font-semibold border-b border-gray-300">
+        <form method="POST" action="/admin" class="bg-white p-6 rounded border border-gray-300 mb-6">
+            <h2 class="text-lg font-bold mb-4">Add New User</h2>
+            @csrf
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                <input type="text" name="username" placeholder="Username" required
+                    class="px-4 py-2 border border-gray-300 rounded" />
+                <input type="text" name="full_name" placeholder="Full Name" required
+                    class="px-4 py-2 border border-gray-300 rounded" />
+                <select name="role" required class="px-4 py-2 border border-gray-300 rounded">
+                    <option value="analyst">Analyst</option>
+                    <option value="inspector">Inspector</option>
+                    <option value="broker">Broker</option>
+                    <option value="admin">Admin</option>
+                </select>
+                <input type="password" name="password" placeholder="Password" required
+                    class="px-4 py-2 border border-gray-300 rounded" />
+                <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
+                    Create User
+                </button>
+            </div>
+        </form>
+
+        <div class="bg-white border border-gray-300 rounded overflow-hidden">
+            <table class="w-full text-sm">
+                <thead class="bg-gray-100 border-b border-gray-300">
                     <tr>
-                        <th scope="col" class="px-6 py-3 whitespace-nowrap">ID</th>
-                        <th scope="col" class="px-6 py-3 whitespace-nowrap">Username</th>
-                        <th scope="col" class="px-6 py-3 whitespace-nowrap">Full Name</th>
-                        <th scope="col" class="px-6 py-3 whitespace-nowrap">Role</th>
-                        <th scope="col" class="px-6 py-3 whitespace-nowrap">Active</th>
-                        <th scope="col" class="px-6 py-3 whitespace-nowrap">Actions</th>
+                        <th class="px-4 py-3 text-left">ID</th>
+                        <th class="px-4 py-3 text-left">Username</th>
+                        <th class="px-4 py-3 text-left">Full Name</th>
+                        <th class="px-4 py-3 text-left">Role</th>
+                        <th class="px-4 py-3 text-left">Status</th>
+                        <th class="px-4 py-3 text-left">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($users as $user)
-                        <tr class="bg-white hover:bg-gray-50 border-b border-gray-200">
-                            <td class="px-6 py-4 align-middle whitespace-nowrap font-medium">{{ $user->id }}</td>
-                            <td class="px-6 py-4 align-middle whitespace-nowrap font-medium">{{ $user->username }}</td>
-                            <td class="px-6 py-4 align-middle whitespace-nowrap font-medium">{{ $user->full_name }}</td>
-                            <td class="px-6 py-4 align-middle whitespace-nowrap font-medium">{{ $user->role }}</td>
-
-                            <td class="px-6 py-4 align-middle whitespace-nowrap font-medium">{{ $user->active ? 'Yes' : 'No' }}</td>
-                            <td class="px-6 py-4 align-middle whitespace-nowrap font-medium">
-                                <a href="/admin/edit/{{ $user->id }}" class="text-blue-600 hover:underline">Edit</a>
-                                <form method="POST" action="/admin/{{ $user->id }}">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button>Dzēst</button>
-                                </form>
+                        <tr class="border-b border-gray-200 hover:bg-gray-50">
+                            <td class="px-4 py-3">{{ $user->id }}</td>
+                            <td class="px-4 py-3 font-medium">{{ $user->username }}</td>
+                            <td class="px-4 py-3">{{ $user->full_name }}</td>
+                            <td class="px-4 py-3">
+                                <span class="px-2 py-1 rounded text-xs font-semibold
+                                    {{ $user->role == 'admin' ? 'bg-purple-100 text-purple-800' : '' }}
+                                    {{ $user->role == 'analyst' ? 'bg-blue-100 text-blue-800' : '' }}
+                                    {{ $user->role == 'inspector' ? 'bg-yellow-100 text-yellow-800' : '' }}
+                                    {{ $user->role == 'broker' ? 'bg-orange-100 text-orange-800' : '' }}">
+                                    {{ ucfirst($user->role) }}
+                                </span>
+                            </td>
+                            <td class="px-4 py-3">
+                                @if($user->active)
+                                    <span class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs font-semibold">Active</span>
+                                @else
+                                    <span class="px-2 py-1 bg-red-100 text-red-800 rounded text-xs font-semibold">Inactive</span>
+                                @endif
+                            </td>
+                            <td class="px-4 py-3">
+                                <div class="flex gap-2">
+                                    <a href="/admin/edit/{{ $user->id }}" class="text-blue-600 hover:underline text-xs">Edit</a>
+                                    <form method="POST" action="/admin/{{ $user->id }}" class="inline" onsubmit="return confirm('Delete this user?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="text-red-600 hover:underline text-xs">Delete</button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     @endforeach
@@ -69,11 +140,11 @@
         </div> 
 
         @if($users->hasPages())
-        <div class="bg-white p-4 border border-gray-300 border-t-0 rounded-b flex items-center justify-between flex-wrap gap-4">
+        <div class="bg-white p-4 border border-gray-300 border-t-0 rounded-b flex items-center justify-between">
             <div class="text-sm text-gray-600">
                 {{ $users->firstItem() }}-{{ $users->lastItem() }} of {{ $users->total() }}
             </div>
-            <div class="flex gap-1 items-center flex-wrap">
+            <div class="flex gap-1 items-center">
                 @if ($users->onFirstPage())
                     <button disabled class="px-2 py-1 bg-gray-200 text-gray-500 rounded cursor-not-allowed text-sm">←</button>
                 @else
@@ -90,6 +161,5 @@
             </div>
         </div>
         @endif
-    </main>
-
+    </div>
 </x-layout>

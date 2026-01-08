@@ -15,12 +15,27 @@ class InspectionsSeeder extends Seeder
         $data = json_decode($json, true);
         $inspections = $data['inspections'] ?? [];
 
+        $inspectors = DB::table('users')
+            ->where('role', 'inspector')
+            ->where('active', true)
+            ->pluck('id')
+            ->toArray();
+
         foreach ($inspections as $i) {
             $assignedTo = $i['assigned_to'] ?? null;
             if ($assignedTo && str_starts_with($assignedTo, 'user')) {
                 $num = substr($assignedTo, 4);
                 $assignedTo = 'usr-' . str_pad($num, 6, '0', STR_PAD_LEFT);
+                
+                $userRole = DB::table('users')
+                    ->where('id', $assignedTo)
+                    ->value('role');
+                
+                if ($userRole !== 'inspector') {
+                    $assignedTo = !empty($inspectors) ? $inspectors[array_rand($inspectors)] : null;
+                }
             }
+            
             DB::table('inspections')->insert([
                 'id' => $i['id'],
                 'case_id' => $i['case_id'] ?? null,

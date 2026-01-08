@@ -29,4 +29,9 @@ class User extends Authenticatable
     protected $casts = [
         'active' => 'boolean',
     ];
+
+    public function inspections()
+    {
+        return $this->hasMany(Inspection::class, 'assigned_to');
+    }
 }

@@ -16,13 +16,23 @@ class VehiclesSeeder extends Seeder
         $vehicles = $data['vehicles'] ?? [];    
 
         foreach ($vehicles as $v) {
+            $country = $v['country'] ?? null;
+            if ($country && strlen($country) !== 2) {
+                $country = strtoupper(substr($country, 0, 2));
+            }
+            
+            $vin = $v['vin'] ?? null;
+            if ($vin && strlen($vin) !== 17) {
+                $vin = null; 
+            }
+            
             DB::table('vehicles')->insert([
                 'id' => $v['id'] ?? null,
                 'plate_no' => $v['plate_no'] ?? null,
-                'country' => $v['country'] ?? null,
+                'country' => $country,
                 'make' => $v['make'] ?? null,
                 'model' => $v['model'] ?? null,
-                'vin' => $v['vin'] ?? null,
+                'vin' => $vin,
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);

@@ -11,45 +11,96 @@
         <h1 class="text-3xl font-bold mb-6">Risk Analysis</h1>
 
         <form method="GET" action="/analyst/cases" class="mb-6">
-            <div class="flex gap-2">
-                <input type="text" name="search" placeholder="Search by case ID" value="{{ $search ?? '' }}" class="flex-1 px-4 py-2 border border-gray-300 rounded">
-                <button type="submit" class="bg-blue-900 text-white px-4 py-2 rounded hover:bg-blue-800">Search</button>
-                @if($search)
-                    <a href="/analyst/cases" class="bg-gray-400 text-white px-4 py-2 rounded hover:bg-gray-500">Clear</a>
-                @endif
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <input type="text" name="search" placeholder="Case ID" value="{{ $search ?? '' }}" class="px-4 py-2 border border-gray-300 rounded">
+                <input type="text" name="vehicle" placeholder="Vehicle Plate" value="{{ $vehicleSearch ?? '' }}" class="px-4 py-2 border border-gray-300 rounded">
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <input type="text" name="company" placeholder="Company/Party ID" value="{{ $company ?? '' }}" class="px-4 py-2 border border-gray-300 rounded">
+                <select name="status" class="px-4 py-2 border border-gray-300 rounded">
+                    <option value="">All Statuses</option>
+                    <option value="new" {{ ($statusFilter ?? '') == 'new' ? 'selected' : '' }}>New</option>
+                    <option value="screening" {{ ($statusFilter ?? '') == 'screening' ? 'selected' : '' }}>Screening</option>
+                    <option value="in_inspection" {{ ($statusFilter ?? '') == 'in_inspection' ? 'selected' : '' }}>In Inspection</option>
+                    <option value="on_hold" {{ ($statusFilter ?? '') == 'on_hold' ? 'selected' : '' }}>On Hold</option>
+                    <option value="released" {{ ($statusFilter ?? '') == 'released' ? 'selected' : '' }}>Released</option>
+                    <option value="closed" {{ ($statusFilter ?? '') == 'closed' ? 'selected' : '' }}>Closed</option>
+                </select>
+                <div class="flex gap-2">
+                    <button type="submit" class="flex-1 bg-blue-900 text-white px-4 py-2 rounded hover:bg-blue-800">Search</button>
+                    @if($search || $vehicleSearch || $company || $statusFilter)
+                        <a href="/analyst/cases" class="bg-gray-400 text-white px-4 py-2 rounded hover:bg-gray-500">Clear</a>
+                    @endif
+                </div>
             </div>
         </form>
 
         <!-- Pataisi vrb visu tumšāku nākamajā reizē -->
-        <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+        <div class="grid grid-cols-2 md:grid-cols-7 gap-4 mb-6">
             <div class="bg-white p-4 border border-gray-300 rounded">
                 <p class="text-sm text-gray-600">Total</p>
-                <p class="text-2xl font-bold">{{ $cases->total() }}</p>
+                <p class="text-2xl font-bold">{{ $totalCases }}</p>
             </div>
             <div class="bg-white p-4 border border-gray-300 rounded">
                 <p class="text-sm text-gray-600">New</p>
-                <p class="text-2xl font-bold text-blue-800">{{ $cases->where('status', 'new')->count() }}</p>
+                <p class="text-2xl font-bold text-blue-800">{{ $newCount }}</p>
+                <p class="text-xs text-gray-500">{{ $totalCases > 0 ? number_format(($newCount / $totalCases) * 100, 1) : 0 }}%</p>
             </div>
             <div class="bg-white p-4 border border-gray-300 rounded">
                 <p class="text-sm text-gray-600">Screening</p>
-                <p class="text-2xl font-bold text-purple-800">{{ $cases->where('status', 'screening')->count() }}</p>
+                <p class="text-2xl font-bold text-purple-700">{{ $screeningCount }}</p>
+                <p class="text-xs text-gray-500">{{ $totalCases > 0 ? number_format(($screeningCount / $totalCases) * 100, 1) : 0 }}%</p>
+            </div>
+            <div class="bg-white p-4 border border-gray-300 rounded">
+                <p class="text-sm text-gray-600">In Inspection</p>
+                <p class="text-2xl font-bold text-yellow-700">{{ $inInspectionCount }}</p>
+                <p class="text-xs text-gray-500">{{ $totalCases > 0 ? number_format(($inInspectionCount / $totalCases) * 100, 1) : 0 }}%</p>
             </div>
             <div class="bg-white p-4 border border-gray-300 rounded">
                 <p class="text-sm text-gray-600">On Hold</p>
-                <p class="text-2xl font-bold text-red-700">{{ $cases->where('status', 'on_hold')->count() }}</p>
+                <p class="text-2xl font-bold text-red-700">{{ $onHoldCount }}</p>
+                <p class="text-xs text-gray-500">{{ $totalCases > 0 ? number_format(($onHoldCount / $totalCases) * 100, 1) : 0 }}%</p>
             </div>
             <div class="bg-white p-4 border border-gray-300 rounded">
                 <p class="text-sm text-gray-600">Released</p>
-                <p class="text-2xl font-bold text-orange-700">{{ $cases->where('status', 'released')->count() }}</p>
+                <p class="text-2xl font-bold text-green-700">{{ $releasedCount }}</p>
+                <p class="text-xs text-gray-500">{{ $totalCases > 0 ? number_format(($releasedCount / $totalCases) * 100, 1) : 0 }}%</p>
+            </div>
+            <div class="bg-white p-4 border border-gray-300 rounded">
+                <p class="text-sm text-gray-600">Closed</p>
+                <p class="text-2xl font-bold text-gray-700">{{ $closedCount }}</p>
+                <p class="text-xs text-gray-500">{{ $totalCases > 0 ? number_format(($closedCount / $totalCases) * 100, 1) : 0 }}%</p>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <div class="bg-white p-4 border border-gray-300 rounded">
+                <h2 class="text-sm font-bold mb-3">Risk Level Distribution</h2>
+                <div style="height: 250px;">
+                    <canvas id="riskChart"></canvas>
+                </div>
+            </div>
+            <div class="bg-white p-4 border border-gray-300 rounded">
+                <h2 class="text-sm font-bold mb-3">Inspector Workload</h2>
+                <div style="height: 200px;">
+                    <canvas id="inspectorChart"></canvas>
+                </div>
             </div>
         </div>
 
         <!-- Riska poga priekš visa uzreiz NEAIZTIKT VAIRS -->
-        <div class="bg-white p-4 border border-gray-300 rounded mb-6">
+        <div class="bg-white p-4 border border-gray-300 rounded mb-6 flex gap-2">
             <form method="POST" action="/analyst/risk/all" class="inline">
                 @csrf
-                <button class="bg-blue-900 text-white px-4 py-2 rounded hover:bg-blue-800">
+                <button class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
                     Run Risk Analysis on All Cases
+                </button>
+            </form>
+            <form method="POST" action="/analyst/fix-orphaned" class="inline">
+                @csrf
+                <button class="bg-blue-900 text-white px-4 py-2 rounded hover:bg-blue-800">
+                    Fix Abondoned Cases
                 </button>
             </form>
         </div>
@@ -69,31 +120,31 @@
                 <tbody>
                     @forelse($cases as $case)
                     <tr onclick="toggle('{{ $case->id }}')" class="border-b border-gray-200 hover:bg-gray-50 cursor-pointer
-                        @if($case->risk_level === 'low') bg-green-50
-                        @elseif($case->risk_level === 'medium') bg-yellow-50
-                        @elseif($case->risk_level === 'high') bg-red-50
+                        @if($case->risk_level === 'low') bg-blue-50
+                        @elseif($case->risk_level === 'medium') bg-blue-100
+                        @elseif($case->risk_level === 'high') bg-blue-200
                         @else bg-white
                         @endif">
                         <td class="px-4 py-3 font-medium">{{ $case->id }}</td>
                         <td class="px-4 py-3 text-xs">
-                            <span class="px-2 py-1 rounded
-                                @if($case->status === 'new') bg-blue-100 text-blue-800
-                                @elseif($case->status === 'screening') bg-yellow-100 text-yellow-800
-                                @elseif($case->status === 'in_inspection') bg-orange-100 text-orange-800
-                                @elseif($case->status === 'on_hold') bg-red-100 text-red-800
-                                @elseif($case->status === 'released') bg-green-100 text-green-800
-                                @else bg-gray-100 text-gray-800
+                            <span class="px-2 py-1 
+                                @if($case->status === 'new') text-blue-800
+                                @elseif($case->status === 'screening') text-yellow-800
+                                @elseif($case->status === 'in_inspection') text-orange-800
+                                @elseif($case->status === 'on_hold') text-red-800
+                                @elseif($case->status === 'released') text-green-800
+                                @else text-gray-800
                                 @endif">
                                 {{ ucfirst(str_replace('_', ' ', $case->status)) }}
                             </span>
                         </td>
                         <td class="px-4 py-3">
                             @if($case->risk_level === 'high')
-                                <span class="px-2 py-1 rounded text-xs bg-red-100 text-red-800 font-medium">HIGH</span>
+                                <span class="px-2 py-1 text-xs text-red-800 font-medium">HIGH</span>
                             @elseif($case->risk_level === 'medium')
-                                <span class="px-2 py-1 rounded text-xs bg-yellow-100 text-yellow-800 font-medium">MEDIUM</span>
+                                <span class="px-2 py-1 text-xs text-yellow-800 font-medium">MEDIUM</span>
                             @elseif($case->risk_level === 'low')
-                                <span class="px-2 py-1 rounded text-xs bg-green-100 text-green-800 font-medium">LOW</span>
+                                <span class="px-2 py-1 text-xs text-green-800 font-medium">LOW</span>
                             @else
                                 <span class="text-gray-400 text-xs">Not analyzed</span>
                             @endif
@@ -102,7 +153,7 @@
                         <td class="px-4 py-3">
                             <form method="POST" action="/analyst/risk/{{ $case->id }}" class="inline">
                                 @csrf
-                                <button onclick="event.stopPropagation()" class="bg-gray-900 opacity-25 text-white text-xs px-3 py-1 rounded hover:bg-blue-700">
+                                <button onclick="event.stopPropagation()" class="bg-gray-900 opacity-50 text-white text-xs px-3 py-1 rounded hover:bg-blue-700">
                                     Run
                                 </button>
                             </form>
@@ -132,6 +183,72 @@
                                     <p class="text-gray-600 font-medium">Priority</p>
                                     <p class="font-bold">{{ ucfirst($case->priority) }}</p>
                                 </div>
+                            </div>
+
+                            @if($case->inspections->count() > 0)
+                            <div class="mt-4 pt-4 border-t border-gray-300">
+                                <p class="text-sm font-medium mb-2">Current Inspections</p>
+                                <div class="space-y-2">
+                                    @foreach($case->inspections as $inspection)
+                                    <div class="bg-white p-2 rounded border border-gray-200 text-xs">
+                                        <div class="flex justify-between items-center">
+                                            <div>
+                                                <span class="font-medium">Type:</span> {{ ucfirst($inspection->type) }} |
+                                                <span class="font-medium">Inspector:</span> 
+                                                @if($inspection->assignedTo && $inspection->assignedTo->role === 'inspector')
+                                                    {{ $inspection->assignedTo->username }}
+                                                @else
+                                                    <span class="text-gray-400">N/A</span>
+                                                @endif
+                                            </div>
+                                            <div>
+                                                @if($inspection->decision)
+                                                    <span class="px-2 py-1 rounded
+                                                        @if($inspection->decision === 'released') bg-green-100 text-green-800
+                                                        @elseif($inspection->decision === 'hold') bg-orange-100 text-orange-800
+                                                        @else bg-red-100 text-red-800
+                                                        @endif">
+                                                        {{ ucfirst($inspection->decision) }}
+                                                    </span>
+                                                @else
+                                                    <span class="px-2 py-1 rounded bg-yellow-100 text-yellow-800">Pending</span>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                            @endif
+
+                            <div class="mt-4 pt-4 border-t border-gray-300">
+                                <p class="text-sm font-medium mb-2">Create Manual Inspection</p>
+                                <form method="POST" action="/analyst/inspection/{{ $case->id }}" class="flex gap-2 items-end">
+                                    @csrf
+                                    <div>
+                                        <label class="block text-xs text-gray-600 mb-1">Type</label>
+                                        <select name="type" class="border border-gray-300 rounded px-2 py-1 text-xs" required>
+                                            <option value="document">Document</option>
+                                            <option value="xray">X-Ray</option>
+                                            <option value="physical">Physical</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-gray-600 mb-1">Assign to Inspector</label>
+                                        <select name="inspector_id" class="border border-gray-300 rounded px-2 py-1 text-xs" required>
+                                            <option value="">Select inspector...</option>
+                                            @php
+                                                $inspectors = \App\Models\User::where('role', 'inspector')->where('active', true)->get();
+                                            @endphp
+                                            @foreach($inspectors as $inspector)
+                                                <option value="{{ $inspector->id }}">{{ $inspector->username }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 text-xs">
+                                        Create Inspection
+                                    </button>
+                                </form>
                             </div>
                         </td>
                     </tr>
@@ -168,9 +285,73 @@
         @endif
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
         function toggle(id) {
             document.getElementById('details-' + id).classList.toggle('hidden');
         }
+
+        const riskCtx = document.getElementById('riskChart').getContext('2d');
+        new Chart(riskCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['High Risk', 'Medium Risk', 'Low Risk', 'Not Analyzed'],
+                datasets: [{
+                    data: [{{ $highRiskCount }}, {{ $mediumRiskCount }}, {{ $lowRiskCount }}, {{ $noRiskCount }}],
+                    backgroundColor: ['#dc2626', '#f59e0b', '#10b981', '#6b7280'],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'right'
+                    }
+                }
+            }
+        });
+
+        const inspectorCtx = document.getElementById('inspectorChart').getContext('2d');
+        new Chart(inspectorCtx, {
+            type: 'bar',
+            data: {
+                labels: [
+                    @foreach($inspectorStats as $inspector)
+                        '{{ $inspector->username }}',
+                    @endforeach
+                ],
+                datasets: [{
+                    label: 'Active Inspections',
+                    data: [
+                        @foreach($inspectorStats as $inspector)
+                            {{ $inspector->inspections_count }},
+                        @endforeach
+                    ],
+                    backgroundColor: '#3b82f6',
+                    borderColor: '#2563eb',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
     </script>
 </x-layout>

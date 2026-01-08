@@ -21,8 +21,10 @@
             <p class="text-blue-900 text-center mb-6">Customs Management System</p>
             <div class="space-y-4">
                 <a href="{{ route('login') }}" class="block w-full bg-blue-900 hover:bg-blue-800 text-white  py-2 px-4 rounded text-center">Login</a>
-                <a href="{{ route('register') }}" class="block w-full bg-blue-900 hover:bg-blue-800 text-white  py-2 px-4 rounded text-center">Register</a>
             </div>
+            <p class="text-sm text-gray-600 text-center mt-6">
+                Contact your administrator for login credentials.
+            </p>
         </div>
     </div>
 </body>

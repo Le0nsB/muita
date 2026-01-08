@@ -18,6 +18,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/edit/{id}', [AdminController::class, 'edit'])->name('admin.edit');
     Route::put('/admin/{id}', [AdminController::class, 'update'])->name('admin.update');
     Route::delete('/admin/{id}', [AdminController::class, 'destroy'])->name('admin.delete');
+    Route::get('/admin/audit-logs', [AdminController::class, 'auditLogs'])->name('admin.audit');
 });
 
 Route::middleware(['auth', 'role:broker'])->group(function () {
@@ -30,6 +31,8 @@ Route::middleware(['auth', 'role:analyst'])->group(function () {
     Route::get('/analyst/cases', [AnalystController::class, 'index'])->name('analyst.cases');
     Route::post('/analyst/risk/all', [AnalystController::class, 'runAllRisk'])->name('analyst.risk.all');
     Route::post('/analyst/risk/{id}', [AnalystController::class, 'runRisk'])->name('analyst.risk');
+    Route::post('/analyst/inspection/{id}', [AnalystController::class, 'createInspection'])->name('analyst.inspection.create');
+    Route::post('/analyst/fix-orphaned', [AnalystController::class, 'fixOrphanedCases'])->name('analyst.fix.orphaned');
 });
 
 Route::middleware(['auth', 'role:inspector'])->group(function () {

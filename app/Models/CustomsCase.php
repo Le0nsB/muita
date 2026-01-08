@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Models\Document;
 use App\Models\Vehicles;
+use App\Models\Inspection;
 
 class CustomsCase extends Model
 {
@@ -23,6 +24,7 @@ class CustomsCase extends Model
         'checkpoint_id',
         'origin_country',
         'destination_country',
+        'hs_code',
         'risk_flags',
         'declarant_id',
         'consignee_id',
@@ -37,6 +39,11 @@ class CustomsCase extends Model
     public function vehicle()
     {
         return $this->belongsTo(Vehicles::class, 'vehicle_id');
+    }
+
+    public function inspections()
+    {
+        return $this->hasMany(Inspection::class, 'case_id');
     }
 
     protected $casts = [
